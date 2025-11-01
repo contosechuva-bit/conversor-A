@@ -14,3 +14,4 @@ export const LANGUAGES: Language[] = [
 ];
 
 export const CHUNK_SIZE_LIMIT = 4000;
+export const VIRTUAL_CHAPTER_SIZE = 15000;

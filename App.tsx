@@ -43,12 +43,17 @@ const App: React.FC = () => {
       const sourceLanguage = LANGUAGES.find(l => l.code === sourceLang)!;
       const targetLanguage = LANGUAGES.find(l => l.code === targetLang)!;
 
-      // First, translate the chapter title
-      const translatedTitleChunk = await translateChunk(
-        chapter.title, sourceLanguage, targetLanguage, context, isLatinException
-      );
+      let fullTranslatedText = '';
+      let displayTitle = chapter.title;
 
-      let fullTranslatedText = translatedTitleChunk + '\n\n';
+      // Apenas traduza e adicione o título ao texto se NÃO for um capítulo virtual
+      if (!chapter.isVirtual) {
+        const translatedTitleChunk = await translateChunk(
+          chapter.title, sourceLanguage, targetLanguage, context, isLatinException
+        );
+        displayTitle = translatedTitleChunk.trim();
+        fullTranslatedText = translatedTitleChunk + '\n\n';
+      }
 
       for (const chunk of chapter.originalChunks) {
         const translatedContentChunk = await translateChunk(
@@ -60,7 +65,7 @@ const App: React.FC = () => {
       updateChapterState(chapter.id, { 
         status: ChapterStatus.Success, 
         translatedText: fullTranslatedText,
-        title: translatedTitleChunk.trim() // Update title with translated version, preserving punctuation
+        title: displayTitle
       });
     } catch (e) {
       console.error(`Falha ao traduzir capítulo ${chapter.id}`, e);
@@ -87,6 +92,7 @@ const App: React.FC = () => {
         originalChunks: splitIntoSentenceAwareChunks(ch.content),
         translatedText: '',
         status: ChapterStatus.Pending,
+        isVirtual: ch.isVirtual,
       }));
 
       setChapters(initialChapters);

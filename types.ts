@@ -13,6 +13,7 @@ export interface Chapter {
   originalChunks: string[];
   translatedText: string;
   status: ChapterStatus;
+  isVirtual?: boolean;
 }
 
 export interface Language {
